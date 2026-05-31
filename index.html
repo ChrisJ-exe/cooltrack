@@ -1,0 +1,655 @@
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+
+<style>
+:root {
+  --c-yellow: #FACC15;
+  --c-blue: #3B82F6;
+  --c-green: #22C55E;
+  --c-red: #EF4444;
+  --c-bg: #F9FAFB;
+  --c-card: #fff;
+  --c-border: rgba(0,0,0,0.08);
+  --c-muted: #6B7280;
+  --c-text: #111827;
+  --c-text2: #374151;
+  --sidebar-w: 200px;
+  --radius: 10px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'Hanken Grotesk', var(--font-sans, sans-serif); background: var(--c-bg); color: var(--c-text); font-size: 14px; }
+input, select, textarea { font-family: inherit; font-size: 14px; }
+button { font-family: inherit; cursor: pointer; }
+
+#app { display: flex; min-height: 600px; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--c-card);
+  border-right: 0.5px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  padding: 16px 0;
+  flex-shrink: 0;
+}
+.sidebar-logo {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 16px 16px;
+  border-bottom: 0.5px solid var(--c-border);
+  margin-bottom: 12px;
+}
+.sidebar-logo-icon {
+  width: 32px; height: 32px; border-radius: 8px;
+  background: var(--c-yellow); display: flex; align-items: center; justify-content: center;
+}
+.sidebar-logo-text h1 { font-size: 13px; font-weight: 600; color: var(--c-text); }
+.sidebar-logo-text p { font-size: 11px; color: var(--c-muted); }
+.nav-item {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 16px; font-size: 13px; font-weight: 500;
+  color: var(--c-muted); cursor: pointer; border: none; background: none;
+  width: 100%; text-align: left;
+  border-left: 3px solid transparent;
+  transition: all 0.15s;
+}
+.nav-item:hover { background: var(--c-bg); color: var(--c-text); }
+.nav-item.active { color: var(--c-blue); background: #EFF6FF; border-left-color: var(--c-blue); }
+.nav-item i { font-size: 16px; }
+
+.main { flex: 1; overflow: auto; }
+.topbar {
+  background: var(--c-card); border-bottom: 0.5px solid var(--c-border);
+  padding: 0 20px; height: 48px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.topbar-left { font-size: 14px; font-weight: 600; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+
+.content { padding: 20px; }
+
+.metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px; }
+.metric-card {
+  background: var(--c-card); border-radius: var(--radius);
+  border: 0.5px solid var(--c-border); padding: 16px;
+  border-top: 3px solid transparent;
+}
+.metric-card.green { border-top-color: var(--c-green); }
+.metric-card.blue { border-top-color: var(--c-blue); }
+.metric-card.red { border-top-color: var(--c-red); }
+.metric-card.yellow { border-top-color: var(--c-yellow); }
+.metric-label { font-size: 11px; font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.05em; }
+.metric-value { font-size: 28px; font-weight: 700; margin-top: 4px; }
+.metric-card.green .metric-value { color: var(--c-green); }
+.metric-card.blue .metric-value { color: var(--c-blue); }
+.metric-card.red .metric-value { color: var(--c-red); }
+.metric-card.yellow .metric-value { color: #92400E; }
+
+.grid2 { display: grid; grid-template-columns: 1fr 340px; gap: 16px; margin-bottom: 20px; }
+.card { background: var(--c-card); border-radius: var(--radius); border: 0.5px solid var(--c-border); }
+.card-header { padding: 14px 16px; border-bottom: 0.5px solid var(--c-border); display: flex; align-items: center; justify-content: space-between; }
+.card-title { font-size: 13px; font-weight: 600; }
+.card-body { padding: 16px; }
+
+.mode-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.mode-btn {
+  padding: 12px; border-radius: var(--radius); border: 0.5px solid var(--c-border);
+  background: var(--c-bg); font-size: 13px; font-weight: 600;
+  color: var(--c-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px;
+  transition: all 0.15s;
+}
+.mode-btn.active { background: var(--c-blue); color: #fff; border-color: var(--c-blue); }
+.mode-btn:not(.active):hover { border-color: var(--c-blue); color: var(--c-blue); }
+
+.field { margin-bottom: 12px; }
+.field label { display: block; font-size: 11px; font-weight: 600; color: var(--c-muted); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.04em; }
+.field input, .field select {
+  width: 100%; height: 40px; padding: 0 10px;
+  border-radius: 8px; border: 1px solid var(--c-border);
+  background: var(--c-bg); color: var(--c-text); outline: none;
+}
+.field input:focus, .field select:focus { border-color: var(--c-blue); box-shadow: 0 0 0 3px #3B82F620; }
+
+.btn-primary {
+  background: var(--c-blue); color: #fff; border: none;
+  padding: 10px 20px; border-radius: 8px; font-size: 13px; font-weight: 600;
+  cursor: pointer; transition: opacity 0.15s;
+}
+.btn-primary:hover { opacity: 0.9; }
+.btn-primary:disabled { opacity: 0.5; }
+
+.badge {
+  display: inline-flex; align-items: center;
+  padding: 3px 8px; border-radius: 20px; font-size: 11px; font-weight: 700; letter-spacing: 0.04em;
+}
+.badge.disponivel { background: #DCFCE7; color: #166534; }
+.badge.em_uso { background: #DBEAFE; color: #1E40AF; }
+.badge.manutencao { background: #FEE2E2; color: #991B1B; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead { background: #F9FAFB; }
+th { padding: 10px 12px; text-align: left; font-size: 11px; font-weight: 600; color: var(--c-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+td { padding: 10px 12px; border-top: 0.5px solid var(--c-border); }
+tr:hover td { background: #F9FAFB; }
+
+.search-wrap { position: relative; margin-bottom: 12px; }
+.search-wrap i { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--c-muted); font-size: 16px; }
+.search-wrap input { width: 100%; height: 36px; padding: 0 10px 0 34px; border-radius: 8px; border: 1px solid var(--c-border); background: var(--c-bg); color: var(--c-text); outline: none; }
+.search-wrap input:focus { border-color: var(--c-blue); }
+
+.toast {
+  position: fixed; bottom: 20px; right: 20px;
+  padding: 12px 16px; border-radius: 10px; font-size: 13px; font-weight: 500;
+  z-index: 1000; animation: slideIn 0.2s ease;
+  display: flex; align-items: center; gap: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+}
+.toast.success { background: #22C55E; color: #fff; }
+.toast.error { background: #EF4444; color: #fff; }
+@keyframes slideIn { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.sector-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: 8px; margin-bottom: 4px; }
+.sector-item:hover { background: var(--c-bg); }
+.sector-dot { width: 8px; height: 8px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+
+.tab-bar { display: flex; gap: 4px; margin-bottom: 16px; }
+.tab {
+  padding: 6px 14px; border-radius: 6px; font-size: 12px; font-weight: 600;
+  border: none; background: none; cursor: pointer; color: var(--c-muted);
+}
+.tab.active { background: var(--c-blue); color: #fff; }
+.tab:hover:not(.active) { background: var(--c-bg); }
+
+.empty { padding: 40px; text-align: center; color: var(--c-muted); font-size: 13px; }
+.del-btn { background: none; border: none; cursor: pointer; padding: 4px 6px; border-radius: 6px; color: var(--c-muted); font-size: 16px; }
+.del-btn:hover { background: #FEE2E2; color: var(--c-red); }
+
+.count-badge { display: inline-flex; align-items: center; justify-content: center; background: var(--c-bg); color: var(--c-muted); font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 20px; margin-left: 6px; }
+
+.dot-colors { --d0:#3B82F6;--d1:#22C55E;--d2:#F59E0B;--d3:#8B5CF6;--d4:#EC4899;--d5:#14B8A6;--d6:#EF4444;--d7:#6366F1; }
+</style>
+
+<div id="app"></div>
+
+<script>
+const { useState, useEffect, useCallback, useRef } = React;
+
+const SETORES = ['sorter','inhub','turnão','am','expedição','vol amarelo','same day','puxada out','mesa','inventario/insumos','v3','sem setor'];
+const DOT_COLORS = ['#3B82F6','#22C55E','#F59E0B','#8B5CF6','#EC4899','#14B8A6','#EF4444','#6366F1','#F43F5E','#06B6D4'];
+
+const STORAGE = {
+  equipment: () => JSON.parse(localStorage.getItem('ct_equipment') || '[]'),
+  movements: () => JSON.parse(localStorage.getItem('ct_movements') || '[]'),
+  supervisors: () => JSON.parse(localStorage.getItem('ct_supervisors') || JSON.stringify([
+    {id:'sup1',supervisor_id:'01',nome:'Ana Lima',setor:'sorter',ativo:true},
+    {id:'sup2',supervisor_id:'02',nome:'Carlos Souza',setor:'am',ativo:true},
+    {id:'sup3',supervisor_id:'03',nome:'Maria Oliveira',setor:'expedição',ativo:true},
+  ])),
+  saveEquipment: (d) => localStorage.setItem('ct_equipment', JSON.stringify(d)),
+  saveMovements: (d) => localStorage.setItem('ct_movements', JSON.stringify(d)),
+  saveSupervisors: (d) => localStorage.setItem('ct_supervisors', JSON.stringify(d)),
+};
+
+function uid() { return Math.random().toString(36).slice(2,10); }
+
+function StatusBadge({status}) {
+  const map = {disponivel:'Disponível',em_uso:'Em Uso',manutencao:'Manutenção'};
+  return React.createElement('span',{className:'badge '+status},map[status]||status);
+}
+
+function Toast({msg,type,onDone}) {
+  useEffect(()=>{ const t=setTimeout(onDone,3000); return()=>clearTimeout(t); },[]);
+  return React.createElement('div',{className:'toast '+type},
+    React.createElement('i',{className:'ti ti-'+(type==='success'?'check':'x')}),
+    msg
+  );
+}
+
+function Dashboard({equipment,movements,onOp}) {
+  const [mode,setMode] = useState('entrega');
+  const [equipId,setEquipId] = useState('');
+  const [respId,setRespId] = useState('');
+  const [setor,setSetor] = useState('');
+  const [toast,setToast] = useState(null);
+  const inputRef = useRef(null);
+
+  useEffect(()=>{ inputRef.current?.focus(); },[]);
+
+  const supervisors = STORAGE.supervisors();
+
+  const counts = {
+    disponivel: equipment.filter(e=>e.status==='disponivel').length,
+    em_uso: equipment.filter(e=>e.status==='em_uso').length,
+    manutencao: equipment.filter(e=>e.status==='manutencao').length,
+    total: equipment.length,
+  };
+
+  const sectors = {};
+  equipment.filter(e=>e.status==='em_uso').forEach(e=>{ const s=e.setor||'sem setor'; sectors[s]=(sectors[s]||0)+1; });
+  const sectorList = Object.entries(sectors).sort((a,b)=>b[1]-a[1]);
+
+  const toast2 = (msg,type='success') => setToast({msg,type,key:uid()});
+
+  const handleOp = () => {
+    if(!equipId.trim()){toast2('Informe o ID do equipamento','error');return;}
+    const allEq = STORAGE.equipment();
+    const allMov = STORAGE.movements();
+    const eq = allEq.find(e=>e.equipment_id===equipId.trim());
+    if(!eq){toast2('Equipamento não encontrado','error');return;}
+
+    if(mode==='entrega'){
+      if(!respId.trim()){toast2('Informe o ID/nome do responsável','error');return;}
+      const sup = supervisors.find(s=>s.supervisor_id===respId.trim()||s.nome.toLowerCase()===respId.trim().toLowerCase());
+      if(!sup){toast2('Responsável não encontrado','error');return;}
+      if(eq.status!=='disponivel'){toast2(`Equipamento não está disponível (${eq.status})`,'error');return;}
+      const upd = allEq.map(e=>e.id===eq.id?{...e,status:'em_uso',responsavel_id:sup.supervisor_id,responsavel_nome:sup.nome,setor:setor||e.setor}:e);
+      STORAGE.saveEquipment(upd);
+      const mov = [...allMov,{id:uid(),equipment_id:equipId,responsavel_id:sup.supervisor_id,responsavel_nome:sup.nome,setor:setor||eq.setor,tipo:'entrega',created_date:new Date().toISOString()}];
+      STORAGE.saveMovements(mov);
+fetch("https://script.google.com/macros/s/AKfycbwlHVy360XGKVmanmMpPAM8K2WwydBzCyIBWNBnfDzMqIKhOhPCqnUX-unFVBAPwHEdOg/exec", {
+  method: "POST",
+  body: JSON.stringify({
+    equipamento: equipId,
+    responsavel: respId,
+    tipo: mode,
+    setor: setor
+  })
+});
+      toast2(`Entrega registrada para ${sup.nome}!`);
+    } else {
+      if(eq.status!=='em_uso'){toast2('Equipamento não está em uso','error');return;}
+      const upd = allEq.map(e=>e.id===eq.id?{...e,status:'disponivel',responsavel_id:'',responsavel_nome:''}:e);
+      STORAGE.saveEquipment(upd);
+      const mov = [...allMov,{id:uid(),equipment_id:equipId,responsavel_id:eq.responsavel_id,responsavel_nome:eq.responsavel_nome,setor:eq.setor,tipo:'devolucao',created_date:new Date().toISOString()}];
+      STORAGE.saveMovements(mov);
+      toast2('Devolução registrada!');
+    }
+    setEquipId(''); setRespId(''); setSetor('');
+    onOp();
+    inputRef.current?.focus();
+  };
+
+  const recentMovs = [...movements].reverse().slice(0,8);
+  const TIPO_STATUS = {entrega:'em_uso',devolucao:'disponivel',atualizacao:'manutencao'};
+
+  return React.createElement('div',{className:'content'},
+    React.createElement('div',{className:'metrics'},
+      React.createElement('div',{className:'metric-card green'},
+        React.createElement('div',{className:'metric-label'},'Disponíveis'),
+        React.createElement('div',{className:'metric-value'},counts.disponivel)
+      ),
+      React.createElement('div',{className:'metric-card blue'},
+        React.createElement('div',{className:'metric-label'},'Em Uso'),
+        React.createElement('div',{className:'metric-value'},counts.em_uso)
+      ),
+      React.createElement('div',{className:'metric-card red'},
+        React.createElement('div',{className:'metric-label'},'Em Manutenção'),
+        React.createElement('div',{className:'metric-value'},counts.manutencao)
+      ),
+      React.createElement('div',{className:'metric-card yellow'},
+        React.createElement('div',{className:'metric-label'},'Total'),
+        React.createElement('div',{className:'metric-value'},counts.total)
+      )
+    ),
+
+    React.createElement('div',{className:'grid2'},
+      React.createElement('div',{className:'card'},
+        React.createElement('div',{className:'card-header'},
+          React.createElement('span',{className:'card-title'},React.createElement('i',{className:'ti ti-scan',style:{marginRight:6,color:'var(--c-blue)'}}),'Registro de Operação')
+        ),
+        React.createElement('div',{className:'card-body'},
+          React.createElement('div',{className:'mode-btns'},
+            React.createElement('button',{className:'mode-btn'+(mode==='entrega'?' active':''),onClick:()=>setMode('entrega')},
+              React.createElement('i',{className:'ti ti-send'}),'Entrega'
+            ),
+            React.createElement('button',{className:'mode-btn'+(mode==='devolucao'?' active':''),onClick:()=>setMode('devolucao')},
+              React.createElement('i',{className:'ti ti-rotate-clockwise-2'}),'Devolução'
+            )
+          ),
+          React.createElement('div',{className:'field'},
+            React.createElement('label',null,'ID do Equipamento'),
+            React.createElement('input',{ref:inputRef,value:equipId,onChange:e=>setEquipId(e.target.value),placeholder:'Ex: EQ-001',onKeyDown:e=>e.key==='Enter'&&handleOp()})
+          ),
+          mode==='entrega'&&React.createElement('div',{className:'field'},
+            React.createElement('label',null,'ID / Nome do Responsável'),
+            React.createElement('input',{value:respId,onChange:e=>setRespId(e.target.value),placeholder:'ID do crachá ou nome...',onKeyDown:e=>e.key==='Enter'&&handleOp()})
+          ),
+          mode==='entrega'&&React.createElement('div',{className:'field'},
+            React.createElement('label',null,'Setor'),
+            React.createElement('select',{value:setor,onChange:e=>setSetor(e.target.value)},
+              React.createElement('option',{value:''},'Selecione ou mantenha o atual...'),
+              SETORES.map(s=>React.createElement('option',{key:s,value:s},s))
+            )
+          ),
+          React.createElement('div',{style:{textAlign:'right',marginTop:8}},
+            React.createElement('button',{className:'btn-primary',onClick:handleOp},
+              mode==='entrega'?'Confirmar Entrega':'Confirmar Devolução'
+            )
+          )
+        )
+      ),
+
+      React.createElement('div',{style:{display:'flex',flexDirection:'column',gap:12}},
+        React.createElement('div',{className:'card'},
+          React.createElement('div',{className:'card-header'},React.createElement('span',{className:'card-title'},'Setores Ativos')),
+          React.createElement('div',{className:'card-body',style:{padding:'8px 12px'}},
+            sectorList.length===0?React.createElement('p',{style:{color:'var(--c-muted)',fontSize:13,padding:'8px 0'}},'Nenhum setor em uso'):
+            sectorList.map(([name,count],i)=>
+              React.createElement('div',{key:name,className:'sector-item'},
+                React.createElement('div',{style:{display:'flex',alignItems:'center'}},
+                  React.createElement('div',{className:'sector-dot',style:{background:DOT_COLORS[i%DOT_COLORS.length]}}),
+                  React.createElement('span',{style:{fontSize:13,textTransform:'capitalize'}},name)
+                ),
+                React.createElement('span',{className:'count-badge'},count)
+              )
+            )
+          )
+        )
+      )
+    ),
+
+    React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'card-header'},
+        React.createElement('span',{className:'card-title'},'Movimentações Recentes'),
+        React.createElement('span',{className:'count-badge'},recentMovs.length)
+      ),
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,
+            React.createElement('th',null,'Equipamento'),
+            React.createElement('th',null,'Responsável'),
+            React.createElement('th',null,'Setor'),
+            React.createElement('th',null,'Status'),
+            React.createElement('th',null,'Data')
+          )),
+          React.createElement('tbody',null,
+            recentMovs.length===0?React.createElement('tr',null,React.createElement('td',{colSpan:5,style:{textAlign:'center',color:'var(--c-muted)',padding:24}},'Nenhuma movimentação')):
+            recentMovs.map(m=>React.createElement('tr',{key:m.id},
+              React.createElement('td',{style:{fontWeight:600}},m.equipment_id),
+              React.createElement('td',null,m.responsavel_nome||'—'),
+              React.createElement('td',{style:{color:'var(--c-muted)',textTransform:'capitalize'}},m.setor||'—'),
+              React.createElement('td',null,React.createElement(StatusBadge,{status:TIPO_STATUS[m.tipo]||m.tipo})),
+              React.createElement('td',{style:{color:'var(--c-muted)',fontSize:12}},new Date(m.created_date).toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}))
+            ))
+          )
+        )
+      )
+    ),
+
+    toast&&React.createElement(Toast,{key:toast.key,msg:toast.msg,type:toast.type,onDone:()=>setToast(null)})
+  );
+}
+
+function Inventory({equipment,onOp}) {
+  const [search,setSearch] = useState('');
+  const [filter,setFilter] = useState('all');
+  const [toast,setToast] = useState(null);
+  const [showAdd,setShowAdd]=useState(false);
+  const [form,setForm]=useState({equipment_id:'',setor:'',status:'disponivel'});
+
+  const toast2 = (msg,type='success') => setToast({msg,type,key:uid()});
+
+  const filtered = equipment.filter(e=>{
+    if(filter!=='all'&&e.status!==filter) return false;
+    if(search){const q=search.toLowerCase();return e.equipment_id?.toLowerCase().includes(q)||e.setor?.toLowerCase().includes(q)||e.responsavel_nome?.toLowerCase().includes(q);}
+    return true;
+  });
+
+  const handleAdd = () => {
+    if(!form.equipment_id.trim()){toast2('Informe o ID','error');return;}
+    const all=STORAGE.equipment();
+    if(all.find(e=>e.equipment_id===form.equipment_id.trim())){toast2('ID já existe','error');return;}
+    STORAGE.saveEquipment([...all,{...form,equipment_id:form.equipment_id.trim(),id:uid(),responsavel_id:'',responsavel_nome:''}]);
+    toast2('Equipamento adicionado!');
+    setShowAdd(false);setForm({equipment_id:'',setor:'',status:'disponivel'});
+    onOp();
+  };
+
+  const handleDelete = (id) => {
+    if(!confirm('Excluir este equipamento?')) return;
+    STORAGE.saveEquipment(STORAGE.equipment().filter(e=>e.id!==id));
+    toast2('Excluído!');onOp();
+  };
+
+  return React.createElement('div',{className:'content'},
+    React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}},
+      React.createElement('h3',{style:{fontSize:15,fontWeight:600}},'Inventário de Equipamentos'),
+      React.createElement('button',{className:'btn-primary',onClick:()=>setShowAdd(!showAdd)},
+        React.createElement('i',{className:'ti ti-plus',style:{marginRight:4}}),showAdd?'Cancelar':'Novo Equipamento')
+    ),
+
+    showAdd&&React.createElement('div',{className:'card',style:{marginBottom:16}},
+      React.createElement('div',{className:'card-header'},React.createElement('span',{className:'card-title'},'Cadastrar Equipamento')),
+      React.createElement('div',{className:'card-body',style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}},
+        React.createElement('div',{className:'field'},
+          React.createElement('label',null,'ID do Equipamento'),
+          React.createElement('input',{value:form.equipment_id,onChange:e=>setForm({...form,equipment_id:e.target.value}),placeholder:'Ex: EQ-001'})
+        ),
+        React.createElement('div',{className:'field'},
+          React.createElement('label',null,'Setor'),
+          React.createElement('select',{value:form.setor,onChange:e=>setForm({...form,setor:e.target.value})},
+            React.createElement('option',{value:''},'Selecionar...'),
+            SETORES.map(s=>React.createElement('option',{key:s,value:s},s))
+          )
+        ),
+        React.createElement('div',{className:'field'},
+          React.createElement('label',null,'Status inicial'),
+          React.createElement('select',{value:form.status,onChange:e=>setForm({...form,status:e.target.value})},
+            React.createElement('option',{value:'disponivel'},'Disponível'),
+            React.createElement('option',{value:'manutencao'},'Manutenção')
+          )
+        ),
+        React.createElement('div',{style:{gridColumn:'1/-1',textAlign:'right'}},
+          React.createElement('button',{className:'btn-primary',onClick:handleAdd},'Salvar')
+        )
+      )
+    ),
+
+    React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'card-header'},
+        React.createElement('div',{className:'tab-bar',style:{margin:0}},
+          ['all','disponivel','em_uso','manutencao'].map(f=>
+            React.createElement('button',{key:f,className:'tab'+(filter===f?' active':''),onClick:()=>setFilter(f)},
+              {all:'Todos',disponivel:'Disponíveis',em_uso:'Em Uso',manutencao:'Manutenção'}[f]
+            )
+          )
+        )
+      ),
+      React.createElement('div',{style:{padding:'12px 16px'}},
+        React.createElement('div',{className:'search-wrap'},
+          React.createElement('i',{className:'ti ti-search'}),
+          React.createElement('input',{value:search,onChange:e=>setSearch(e.target.value),placeholder:'Buscar por ID, setor, responsável...'})
+        )
+      ),
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,
+            React.createElement('th',null,'ID'),
+            React.createElement('th',null,'Status'),
+            React.createElement('th',null,'Setor'),
+            React.createElement('th',null,'Responsável'),
+            React.createElement('th',null,'')
+          )),
+          React.createElement('tbody',null,
+            filtered.length===0?React.createElement('tr',null,React.createElement('td',{colSpan:5,style:{textAlign:'center',color:'var(--c-muted)',padding:24}},'Nenhum resultado')):
+            filtered.map(e=>React.createElement('tr',{key:e.id},
+              React.createElement('td',{style:{fontWeight:600}},e.equipment_id),
+              React.createElement('td',null,React.createElement(StatusBadge,{status:e.status})),
+              React.createElement('td',{style:{color:'var(--c-muted)',textTransform:'capitalize'}},e.setor||'—'),
+              React.createElement('td',null,e.responsavel_nome||'—'),
+              React.createElement('td',null,React.createElement('button',{className:'del-btn',onClick:()=>handleDelete(e.id)},React.createElement('i',{className:'ti ti-trash'})))
+            ))
+          )
+        )
+      )
+    ),
+    toast&&React.createElement(Toast,{key:toast.key,msg:toast.msg,type:toast.type,onDone:()=>setToast(null)})
+  );
+}
+
+function Supervisors() {
+  const [sups,setSups]=useState(STORAGE.supervisors());
+  const [showAdd,setShowAdd]=useState(false);
+  const [form,setForm]=useState({supervisor_id:'',nome:'',setor:'',ativo:true});
+  const [toast,setToast]=useState(null);
+  const toast2=(msg,type='success')=>setToast({msg,type,key:uid()});
+
+  const handleAdd=()=>{
+    if(!form.supervisor_id.trim()||!form.nome.trim()){toast2('Preencha ID e nome','error');return;}
+    const s=[...sups,{...form,id:uid()}];
+    STORAGE.saveSupervisors(s);setSups(s);
+    toast2('Supervisor adicionado!');setShowAdd(false);setForm({supervisor_id:'',nome:'',setor:'',ativo:true});
+  };
+  const handleDel=(id)=>{
+    if(!confirm('Excluir?'))return;
+    const s=sups.filter(x=>x.id!==id);STORAGE.saveSupervisors(s);setSups(s);toast2('Excluído!');
+  };
+
+  return React.createElement('div',{className:'content'},
+    React.createElement('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:16}},
+      React.createElement('h3',{style:{fontSize:15,fontWeight:600}},'Supervisores'),
+      React.createElement('button',{className:'btn-primary',onClick:()=>setShowAdd(!showAdd)},
+        React.createElement('i',{className:'ti ti-plus',style:{marginRight:4}}),showAdd?'Cancelar':'Novo Supervisor')
+    ),
+    showAdd&&React.createElement('div',{className:'card',style:{marginBottom:16}},
+      React.createElement('div',{className:'card-header'},React.createElement('span',{className:'card-title'},'Cadastrar Supervisor')),
+      React.createElement('div',{className:'card-body',style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:12}},
+        React.createElement('div',{className:'field'},React.createElement('label',null,'ID / Crachá'),React.createElement('input',{value:form.supervisor_id,onChange:e=>setForm({...form,supervisor_id:e.target.value}),placeholder:'01'})),
+        React.createElement('div',{className:'field'},React.createElement('label',null,'Nome'),React.createElement('input',{value:form.nome,onChange:e=>setForm({...form,nome:e.target.value}),placeholder:'Nome completo'})),
+        React.createElement('div',{className:'field'},React.createElement('label',null,'Setor'),
+          React.createElement('select',{value:form.setor,onChange:e=>setForm({...form,setor:e.target.value})},
+            React.createElement('option',{value:''},'Selecionar...'),
+            SETORES.map(s=>React.createElement('option',{key:s,value:s},s))
+          )
+        ),
+        React.createElement('div',{style:{gridColumn:'1/-1',textAlign:'right'}},
+          React.createElement('button',{className:'btn-primary',onClick:handleAdd},'Salvar'))
+      )
+    ),
+    React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,
+            React.createElement('th',null,'ID'),React.createElement('th',null,'Nome'),
+            React.createElement('th',null,'Setor'),React.createElement('th',null,'Ativo'),React.createElement('th',null,'')
+          )),
+          React.createElement('tbody',null,
+            sups.length===0?React.createElement('tr',null,React.createElement('td',{colSpan:5,style:{textAlign:'center',color:'var(--c-muted)',padding:24}},'Nenhum supervisor')):
+            sups.map(s=>React.createElement('tr',{key:s.id},
+              React.createElement('td',{style:{fontWeight:600}},s.supervisor_id),
+              React.createElement('td',null,s.nome),
+              React.createElement('td',{style:{textTransform:'capitalize'}},s.setor||'—'),
+              React.createElement('td',null,React.createElement('span',{style:{color:s.ativo?'var(--c-green)':'var(--c-muted)',fontWeight:600,fontSize:12}},s.ativo?'Ativo':'Inativo')),
+              React.createElement('td',null,React.createElement('button',{className:'del-btn',onClick:()=>handleDel(s.id)},React.createElement('i',{className:'ti ti-trash'})))
+            ))
+          )
+        )
+      )
+    ),
+    toast&&React.createElement(Toast,{key:toast.key,msg:toast.msg,type:toast.type,onDone:()=>setToast(null)})
+  );
+}
+
+function Movements({movements}) {
+  const [search,setSearch]=useState('');
+  const [filter,setFilter]=useState('all');
+  const TIPO_STATUS={entrega:'em_uso',devolucao:'disponivel',atualizacao:'manutencao'};
+  const filtered=[...movements].reverse().filter(m=>{
+    if(filter!=='all'&&m.tipo!==filter)return false;
+    if(search){const q=search.toLowerCase();return m.equipment_id?.toLowerCase().includes(q)||m.responsavel_nome?.toLowerCase().includes(q)||m.setor?.toLowerCase().includes(q);}
+    return true;
+  });
+  return React.createElement('div',{className:'content'},
+    React.createElement('h3',{style:{fontSize:15,fontWeight:600,marginBottom:16}},'Histórico de Movimentações'),
+    React.createElement('div',{className:'card'},
+      React.createElement('div',{className:'card-header'},
+        React.createElement('div',{className:'tab-bar',style:{margin:0}},
+          [{id:'all',l:'Todos'},{id:'entrega',l:'Entregas'},{id:'devolucao',l:'Devoluções'}].map(f=>
+            React.createElement('button',{key:f.id,className:'tab'+(filter===f.id?' active':''),onClick:()=>setFilter(f.id)},f.l)
+          )
+        )
+      ),
+      React.createElement('div',{style:{padding:'12px 16px'}},
+        React.createElement('div',{className:'search-wrap'},
+          React.createElement('i',{className:'ti ti-search'}),
+          React.createElement('input',{value:search,onChange:e=>setSearch(e.target.value),placeholder:'Buscar...'})
+        )
+      ),
+      React.createElement('div',{className:'table-wrap'},
+        React.createElement('table',null,
+          React.createElement('thead',null,React.createElement('tr',null,
+            React.createElement('th',null,'Equipamento'),React.createElement('th',null,'Responsável'),
+            React.createElement('th',null,'Setor'),React.createElement('th',null,'Status'),React.createElement('th',null,'Data')
+          )),
+          React.createElement('tbody',null,
+            filtered.length===0?React.createElement('tr',null,React.createElement('td',{colSpan:5,style:{textAlign:'center',color:'var(--c-muted)',padding:24}},'Nenhuma movimentação encontrada')):
+            filtered.map(m=>React.createElement('tr',{key:m.id},
+              React.createElement('td',{style:{fontWeight:600}},m.equipment_id),
+              React.createElement('td',null,m.responsavel_nome||'—'),
+              React.createElement('td',{style:{textTransform:'capitalize',color:'var(--c-muted)'}},m.setor||'—'),
+              React.createElement('td',null,React.createElement(StatusBadge,{status:TIPO_STATUS[m.tipo]||m.tipo})),
+              React.createElement('td',{style:{fontSize:12,color:'var(--c-muted)'}},new Date(m.created_date).toLocaleString('pt-BR',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}))
+            ))
+          )
+        )
+      )
+    )
+  );
+}
+
+function App() {
+  const [page,setPage]=useState('dashboard');
+  const [tick,setTick]=useState(0);
+  const refresh=()=>setTick(t=>t+1);
+
+  const equipment=STORAGE.equipment();
+  const movements=STORAGE.movements();
+
+  const NAV=[
+    {id:'dashboard',icon:'layout-dashboard',label:'Dashboard'},
+    {id:'inventory',icon:'package',label:'Inventário'},
+    {id:'movements',icon:'arrows-exchange',label:'Movimentações'},
+    {id:'supervisors',icon:'users',label:'Supervisores'},
+  ];
+
+  const pageTitle={dashboard:'Dashboard',inventory:'Inventário',movements:'Movimentações',supervisors:'Supervisores'}[page];
+
+  return React.createElement('div',{id:'app'},
+    React.createElement('aside',{className:'sidebar'},
+      React.createElement('div',{className:'sidebar-logo'},
+        React.createElement('div',{className:'sidebar-logo-icon'},
+          React.createElement('i',{className:'ti ti-snowflake',style:{fontSize:16,color:'#92400E'}})
+        ),
+        React.createElement('div',{className:'sidebar-logo-text'},
+          React.createElement('h1',null,'CoolTrack'),
+          React.createElement('p',null,'CD-SP01 Jundiaí')
+        )
+      ),
+      NAV.map(n=>
+        React.createElement('button',{key:n.id,className:'nav-item'+(page===n.id?' active':''),onClick:()=>setPage(n.id)},
+          React.createElement('i',{className:'ti ti-'+n.icon}),n.label
+        )
+      )
+    ),
+    React.createElement('div',{className:'main'},
+      React.createElement('div',{className:'topbar'},
+        React.createElement('div',{className:'topbar-left'},pageTitle),
+        React.createElement('div',{className:'topbar-right'},
+          React.createElement('span',{style:{fontSize:12,color:'var(--c-muted)',display:'flex',alignItems:'center',gap:4}},
+            React.createElement('i',{className:'ti ti-map-pin',style:{fontSize:14,color:'var(--c-blue)'}}), 'CD-SP01 Jundiaí'
+          )
+        )
+      ),
+      page==='dashboard'&&React.createElement(Dashboard,{equipment,movements,onOp:refresh,key:tick}),
+      page==='inventory'&&React.createElement(Inventory,{equipment,onOp:refresh,key:tick}),
+      page==='movements'&&React.createElement(Movements,{movements,key:tick}),
+      page==='supervisors'&&React.createElement(Supervisors,{key:tick})
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('app')).render(React.createElement(App));
+</script>
